@@ -18,13 +18,18 @@ jobs:
       - run: |
           cat << 'EOF' >> android/build.gradle.kts
           subprojects {
-              afterEvaluate {
+              val configureNamespace = Action<Project> {
                   if (extensions.findByName("android") != null) {
                       val android = extensions.getByName("android") as com.android.build.gradle.BaseExtension
                       if (android.namespace == null) {
                           android.namespace = group.toString()
                       }
                   }
+              }
+              if (state.executed) {
+                  configureNamespace.execute(this)
+              } else {
+                  afterEvaluate(configureNamespace)
               }
           }
           EOF
